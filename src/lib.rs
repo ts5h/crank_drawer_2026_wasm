@@ -12,12 +12,40 @@ struct RenderState {
     canvas: HtmlCanvasElement,
     context: CanvasRenderingContext2d,
     started_at_ms: f64,
+    click_count: u32,
+    last_click: Option<ClickFeedback>,
     raf_id: Option<i32>,
     animation: Option<Closure<dyn FnMut()>>,
 }
 
+struct ClickFeedback {
+    x: f64,
+    y: f64,
+    timestamp_ms: f64,
+}
+
 #[wasm_bindgen]
 impl CanvasApp {
+    pub fn handle_click(&self, x: f64, y: f64) -> Result<(), JsValue> {
+        let click_at_ms = now_ms()?;
+
+        {
+            let mut state = self.state.borrow_mut();
+            state.click_count += 1;
+            state.last_click = Some(ClickFeedback {
+                x,
+                y,
+                timestamp_ms: click_at_ms,
+            });
+
+            resize_canvas(&mut state)?;
+            clear_canvas(&mut state);
+            draw_scene(&mut state, click_at_ms)?;
+        }
+
+        Ok(())
+    }
+
     pub fn stop(&self) {
         stop_animation(&self.state);
     }
@@ -42,6 +70,8 @@ pub fn start(canvas: HtmlCanvasElement) -> Result<CanvasApp, JsValue> {
         canvas,
         context,
         started_at_ms: now_ms()?,
+        click_count: 0,
+        last_click: None,
         raf_id: None,
         animation: None,
     }));
@@ -69,9 +99,11 @@ pub fn start(canvas: HtmlCanvasElement) -> Result<CanvasApp, JsValue> {
 }
 
 fn render_frame(state: &Rc<RefCell<RenderState>>) -> Result<(), JsValue> {
+    let frame_now_ms = now_ms()?;
     let mut state = state.borrow_mut();
     resize_canvas(&mut state)?;
-    draw_scene(&mut state)
+    clear_canvas(&mut state);
+    draw_scene(&mut state, frame_now_ms)
 }
 
 fn resize_canvas(state: &mut RenderState) -> Result<(), JsValue> {
@@ -94,10 +126,16 @@ fn resize_canvas(state: &mut RenderState) -> Result<(), JsValue> {
     Ok(())
 }
 
-fn draw_scene(state: &mut RenderState) -> Result<(), JsValue> {
+fn clear_canvas(state: &mut RenderState) {
     let width = state.canvas.client_width().max(1) as f64;
     let height = state.canvas.client_height().max(1) as f64;
-    let elapsed_seconds = (now_ms()? - state.started_at_ms) / 1000.0;
+    state.context.clear_rect(0.0, 0.0, width, height);
+}
+
+fn draw_scene(state: &mut RenderState, frame_now_ms: f64) -> Result<(), JsValue> {
+    let width = state.canvas.client_width().max(1) as f64;
+    let height = state.canvas.client_height().max(1) as f64;
+    let elapsed_seconds = (frame_now_ms - state.started_at_ms) / 1000.0;
 
     let context = &state.context;
     context.set_fill_style_str("#08111f");
@@ -157,6 +195,33 @@ fn draw_scene(state: &mut RenderState) -> Result<(), JsValue> {
     context.set_fill_style_str("#8bc6ff");
     context.set_font("15px system-ui, sans-serif");
     context.fill_text("canvas drawing + animation live in WebAssembly", 24.0, 58.0)?;
+
+    context.set_fill_style_str("#ffd166");
+    context.set_font("14px system-ui, sans-serif");
+    context.fill_text(
+        &format!("clicks forwarded to Rust: {}", state.click_count),
+        24.0,
+        84.0,
+    )?;
+
+    if let Some(click) = state.last_click.as_ref() {
+        let click_age_seconds = ((frame_now_ms - click.timestamp_ms) / 1000.0).max(0.0);
+        let fade = (1.0 - click_age_seconds / 0.9).clamp(0.0, 1.0);
+
+        if fade > 0.0 {
+            let ripple_radius = 22.0 + click_age_seconds * 140.0;
+            context.set_stroke_style_str(&format!("rgba(255, 209, 102, {fade})"));
+            context.set_line_width(4.0);
+            context.begin_path();
+            context.arc(click.x, click.y, ripple_radius, 0.0, TAU)?;
+            context.stroke();
+
+            context.set_fill_style_str(&format!("rgba(139, 198, 255, {})", fade * 0.95));
+            context.begin_path();
+            context.arc(click.x, click.y, 7.0 + click_age_seconds * 5.0, 0.0, TAU)?;
+            context.fill();
+        }
+    }
 
     Ok(())
 }

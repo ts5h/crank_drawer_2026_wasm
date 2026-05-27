@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import init, { start, type CanvasApp } from "@/wasm/pkg/crank_drawer_wasm";
 
 function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const appRef = useRef<CanvasApp | null>(null);
   const [status, setStatus] = useState("Rust/Wasm を初期化しています...");
 
   useEffect(() => {
@@ -23,6 +24,7 @@ function App() {
         }
 
         app = start(canvas);
+        appRef.current = app;
         setStatus("Canvas は Wasm 側で描画中です。");
       } catch (error) {
         console.error(error);
@@ -36,9 +38,31 @@ function App() {
 
     return () => {
       disposed = true;
+      appRef.current = null;
       app?.stop();
     };
   }, []);
+
+  const handleCanvasClick = (event: MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    const app = appRef.current;
+
+    if (!canvas || !app) {
+      return;
+    }
+
+    const bounds = canvas.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+
+    try {
+      app.handle_click(x, y);
+      setStatus(`クリックを Rust 側へ渡しました: (${Math.round(x)}, ${Math.round(y)})`);
+    } catch (error) {
+      console.error(error);
+      setStatus("クリックの Wasm 転送に失敗しました。コンソールを確認してください。");
+    }
+  };
 
   return (
     <main className="app-shell">
@@ -59,7 +83,7 @@ function App() {
         </div>
 
         <div className="canvas-frame">
-          <canvas ref={canvasRef} className="wasm-canvas" />
+          <canvas ref={canvasRef} className="wasm-canvas" onClick={handleCanvasClick} />
         </div>
       </section>
     </main>
