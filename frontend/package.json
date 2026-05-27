@@ -1,0 +1,38 @@
+{
+  "name": "crank-drawer",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.0",
+  "type": "module",
+  "scripts": {
+    "build:wasm": "wasm-pack build .. --target web --out-dir frontend/src/wasm/pkg --out-name crank_drawer_wasm",
+    "watch:wasm": "node ./scripts/watch-wasm.mjs",
+    "dev:vite": "vite",
+    "dev": "pnpm run build:wasm && concurrently --kill-others-on-fail --names wasm,vite --prefix-colors magenta,cyan \"pnpm run watch:wasm\" \"pnpm run dev:vite\"",
+    "build": "pnpm run build:wasm && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@rolldown/plugin-babel": "^0.2.3",
+    "@types/babel__core": "^7.20.5",
+    "@types/node": "^22.10.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.2",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "chokidar": "^4.0.3",
+    "concurrently": "^9.2.1",
+    "typescript": "^5.6.3",
+    "vite": "^8.0.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
