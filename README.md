@@ -1,12 +1,10 @@
 # Crank Drawer WASM 2026
 
-Minimal React + Rust/WebAssembly project where canvas rendering and animation run in WASM, while React is used as the host UI.
+https://0bjekt.co/2026/crank_drawer
 
-## Stack
+A React + Rust/WebAssembly project where canvas rendering and animation run in WASM, while React is used as the host UI.
 
-- Frontend: `Vite + React 19 + TypeScript`
-- WASM: `Rust + wasm-bindgen + web-sys`
-- Package manager: `pnpm`
+----
 
 ## Project layout
 
@@ -14,7 +12,6 @@ Minimal React + Rust/WebAssembly project where canvas rendering and animation ru
 - `src/Components/CrankDrawer.tsx`: Host component that initializes WASM and forwards reset clicks
 - `src/wasm/pkg/`: Generated wasm-bindgen package consumed by the frontend
 - `wasm/src/lib.rs`: Rust rendering and animation logic
-- `scripts/watch-wasm.mjs`: Rust file watcher that rebuilds WASM on changes
 
 ## How it works
 
