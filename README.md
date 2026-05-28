@@ -27,7 +27,7 @@ pnpm install
 pnpm run dev
 ```
 
-初回の `pnpm run dev` では、先に `wasm-pack build ./wasm --target web --out-dir ./src/wasm/pkg` が実行され、React 側から読み込む Wasm バンドルが生成されます。
+初回の `pnpm run dev` では、先に `wasm-pack build ./wasm --target web --out-dir ../src/wasm/pkg` が実行され、React 側から読み込む Wasm バンドルが生成されます。
 
 その後は `scripts/watch-wasm.mjs` が `wasm/**/*.rs` と `wasm/Cargo.toml` を監視し、Rust 側の変更が入るたびに Wasm を再生成します。Vite 側はその生成物の更新を拾って再読み込みします。
 

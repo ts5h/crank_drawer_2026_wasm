@@ -65,7 +65,7 @@ function spawnBuild() {
         "web",
         "./wasm",
         "--out-dir",
-        "./src/wasm/pkg",
+        "../src/wasm/pkg",
         "--out-name",
         "crank_drawer_wasm",
       ],
