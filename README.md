@@ -7,8 +7,8 @@ React が `canvas` をマウントし、描画とアニメーションを Rust/W
 ## 構成
 
 - `src/lib.rs`: Wasm 側の `canvas` 描画ロジック
-- `frontend/`: React + Vite フロントエンド
-- `frontend/src/App.tsx`: `canvas` を作成し、Wasm の `start(canvas)` を呼ぶだけのホスト UI
+- `src/`: React + Vite フロントエンド
+- `src/App.tsx`: `canvas` を作成し、Wasm の `start(canvas)` を呼ぶだけのホスト UI
 - `Cargo.toml`: `autobins = false` を有効化し、バイナリ crate を自動生成しない設定
 
 ## 前提
@@ -23,19 +23,17 @@ React が `canvas` をマウントし、描画とアニメーションを Rust/W
 ## 開発開始
 
 ```bash
-cd frontend
 pnpm install
 pnpm run dev
 ```
 
-初回の `pnpm run dev` では、先に `wasm-pack build .. --target web --out-dir frontend/src/wasm/pkg` が実行され、React 側から読み込む Wasm バンドルが生成されます。
+初回の `pnpm run dev` では、先に `wasm-pack build ./wasm --target web --out-dir ./src/wasm/pkg` が実行され、React 側から読み込む Wasm バンドルが生成されます。
 
-その後は `frontend/scripts/watch-wasm.mjs` が `../src/**/*.rs` と `../Cargo.toml` を監視し、Rust 側の変更が入るたびに Wasm を再生成します。Vite 側はその生成物の更新を拾って再読み込みします。
+その後は `scripts/watch-wasm.mjs` が `wasm/**/*.rs` と `wasm/Cargo.toml` を監視し、Rust 側の変更が入るたびに Wasm を再生成します。Vite 側はその生成物の更新を拾って再読み込みします。
 
 ## 本番ビルド
 
 ```bash
-cd frontend
 pnpm run build
 ```
 

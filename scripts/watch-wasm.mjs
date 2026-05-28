@@ -8,8 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendDir = path.resolve(__dirname, "..");
 const watchedPaths = [
-  path.resolve(frontendDir, "../wasm/**/*.rs"),
-  path.resolve(frontendDir, "../wasm/Cargo.toml"),
+  path.resolve(frontendDir, "wasm/**/*.rs"),
+  path.resolve(frontendDir, "wasm/Cargo.toml"),
 ];
 
 let buildRunning = false;
@@ -94,7 +94,7 @@ const watcher = chokidar.watch(watchedPaths, {
 
 watcher
   .on("ready", () => {
-    console.log("[wasm-watch] watching ../src/**/*.rs and ../Cargo.toml");
+    console.log("[wasm-watch] watching wasm/**/*.rs and wasm/Cargo.toml");
   })
   .on("all", (event, changedPath) => {
     const relativePath = path.relative(frontendDir, changedPath);
