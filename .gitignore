@@ -1,5 +1,10 @@
-/target
-/frontend/node_modules
-/frontend/dist
-/frontend/src/wasm/pkg
-/frontend/*.tsbuildinfo
+.idea
+
+node_modules
+/dist
+/src/wasm/pkg
+
+target
+/wasm/target
+
+*.tsbuildinfo

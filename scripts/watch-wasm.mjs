@@ -8,8 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendDir = path.resolve(__dirname, "..");
 const watchedPaths = [
-  path.resolve(frontendDir, "../src/**/*.rs"),
-  path.resolve(frontendDir, "../Cargo.toml"),
+  path.resolve(frontendDir, "../wasm/**/*.rs"),
+  path.resolve(frontendDir, "../wasm/Cargo.toml"),
 ];
 
 let buildRunning = false;
