@@ -10,14 +10,6 @@ React が `canvas` をマウントし、描画とアニメーションを Rust/W
 - `src/App.tsx`: `canvas` を作成し、Wasm の `start(canvas)` を呼ぶだけのホスト UI
 - `Cargo.toml`: `autobins = false` を有効化し、バイナリ crate を自動生成しない設定
 
-## 前提
-
-以下は、このワークスペースで確認できています。
-
-- Rust / Cargo
-- `wasm32-unknown-unknown` target
-- `wasm-pack`
-- `pnpm`
 
 ## 開発開始
 
