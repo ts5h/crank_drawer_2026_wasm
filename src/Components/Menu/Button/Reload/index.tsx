@@ -4,42 +4,42 @@ import { Reload } from "@/icons";
 import Styles from "@/styles/Menu.module.scss";
 
 export const MenuButtonReload = () => {
-	const [isHover, setIsHover] = useState(false);
+  const [isHover, setIsHover] = useState(false);
 
-	const handleHover = (state: boolean) => {
-		if (isMobile) return;
-		setIsHover(state);
-	};
+  const handleHover = (state: boolean) => {
+    if (isMobile) return;
+    setIsHover(state);
+  };
 
-	const handleTouch = (state: boolean) => {
-		if (!isMobile) return;
-		setIsHover(state);
-	};
+  const handleTouch = (state: boolean) => {
+    if (!isMobile) return;
+    setIsHover(state);
+  };
 
-	const handleClick = () => {
-		window.location.reload();
-	};
+  const handleClick = () => {
+    window.location.reload();
+  };
 
-	if (isIOS) {
-		return null;
-	}
+  if (isIOS) {
+    return null;
+  }
 
-	return (
-		<button
-			type="button"
-			onMouseOver={() => handleHover(true)}
-			onMouseOut={() => handleHover(false)}
-			onFocus={() => handleHover(true)}
-			onBlur={() => handleHover(false)}
-			onTouchStart={() => handleTouch(true)}
-			onTouchEnd={() => handleTouch(false)}
-			onClick={handleClick}
-			className={isHover ? Styles.on : ""}
-			title="Reload"
-		>
-			<span className={Styles.icon}>
-				<Reload />
-			</span>
-		</button>
-	);
+  return (
+    <button
+      type="button"
+      onMouseOver={() => handleHover(true)}
+      onMouseOut={() => handleHover(false)}
+      onFocus={() => handleHover(true)}
+      onBlur={() => handleHover(false)}
+      onTouchStart={() => handleTouch(true)}
+      onTouchEnd={() => handleTouch(false)}
+      onClick={handleClick}
+      className={isHover ? Styles.on : ""}
+      title="Reload"
+    >
+      <span className={Styles.icon}>
+        <Reload />
+      </span>
+    </button>
+  );
 };

@@ -3,17 +3,17 @@ import { MenuButtonGitHub } from "./Button/GitHub";
 import { MenuButtonReload } from "@/Components/Menu/Button/Reload";
 
 type Props = {
-	showReload?: boolean;
-	repositoryUrl?: string;
+  showReload?: boolean;
+  repositoryUrl?: string;
 };
 
 export const Menu = ({ showReload = false, repositoryUrl }: Props) => {
-	return (
-		<div className={Styles.wrapper}>
-			<nav className={Styles.nav}>
-				{showReload && <MenuButtonReload />}
-				<MenuButtonGitHub repositoryUrl={repositoryUrl} />
-			</nav>
-		</div>
-	);
+  return (
+    <div className={Styles.wrapper}>
+      <nav className={Styles.nav}>
+        {showReload && <MenuButtonReload />}
+        <MenuButtonGitHub repositoryUrl={repositoryUrl} />
+      </nav>
+    </div>
+  );
 };
