@@ -55,7 +55,7 @@ struct CrankDrawerState {
     before_x: f64,
     before_y: f64,
     clear_flag: bool,
-    raf_id: Option<i32>,
+    ref_id: Option<i32>,
     animation: Option<Closure<dyn FnMut()>>,
 }
 
@@ -158,7 +158,7 @@ pub fn start_crank_drawer(
         before_x: 0.0,
         before_y: 0.0,
         clear_flag: true,
-        raf_id: None,
+        ref_id: None,
         animation: None,
     }));
 
@@ -365,7 +365,7 @@ fn render_crank_drawer_frame(state: &Rc<RefCell<CrankDrawerState>>) -> Result<()
 }
 
 fn queue_next_crank_frame(state: &Rc<RefCell<CrankDrawerState>>) -> Result<(), JsValue> {
-    let raf_id = {
+    let ref_id = {
         let borrowed = state.borrow();
         let callback = borrowed
             .animation
@@ -375,12 +375,12 @@ fn queue_next_crank_frame(state: &Rc<RefCell<CrankDrawerState>>) -> Result<(), J
         window_ref()?.request_animation_frame(callback.as_ref().unchecked_ref())?
     };
 
-    state.borrow_mut().raf_id = Some(raf_id);
+    state.borrow_mut().ref_id = Some(ref_id);
     Ok(())
 }
 
 fn stop_crank_animation(state: &Rc<RefCell<CrankDrawerState>>) {
-    let raf_id = state.borrow_mut().raf_id.take();
+    let raf_id = state.borrow_mut().ref_id.take();
 
     if let Some(raf_id) = raf_id {
         if let Some(window) = window() {
