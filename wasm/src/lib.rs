@@ -12,7 +12,7 @@ pub struct CanvasApp {
 struct RenderState {
     canvas: HtmlCanvasElement,
     context: CanvasRenderingContext2d,
-    raf_id: Option<i32>,
+    ref_id: Option<i32>,
     animation: Option<Closure<dyn FnMut()>>,
 }
 
@@ -55,7 +55,7 @@ struct CrankDrawerState {
     before_x: f64,
     before_y: f64,
     clear_flag: bool,
-    raf_id: Option<i32>,
+    ref_id: Option<i32>,
     animation: Option<Closure<dyn FnMut()>>,
 }
 
@@ -100,7 +100,7 @@ pub fn start(canvas: HtmlCanvasElement) -> Result<CanvasApp, JsValue> {
     let state = Rc::new(RefCell::new(RenderState {
         canvas,
         context,
-        raf_id: None,
+        ref_id: None,
         animation: None,
     }));
 
@@ -158,7 +158,7 @@ pub fn start_crank_drawer(
         before_x: 0.0,
         before_y: 0.0,
         clear_flag: true,
-        raf_id: None,
+        ref_id: None,
         animation: None,
     }));
 
@@ -237,18 +237,18 @@ fn reset_crank_lines(state: &mut CrankDrawerState) -> Result<(), JsValue> {
         let side = if i >= number_of_lines - 1 {
             max_radius
         } else {
-            Math::random() * max_radius
+            (Math::random() * (max_radius - 5.0)) + 5.0
         };
         let degree = Math::random() * 4.5 + 0.5;
         let direction = if Math::random() >= 0.5 { 1.0 } else { -1.0 };
 
         lines.push(CrankLine {
-            radius: side.max(1.0),
+            radius: side,
             degree_step: degree * direction,
             current_degree: 0.0,
         });
 
-        max_radius = (max_radius - side).max(1.0);
+        max_radius = (max_radius - side).max(5.0);
     }
 
     state.lines = lines;
@@ -365,7 +365,7 @@ fn render_crank_drawer_frame(state: &Rc<RefCell<CrankDrawerState>>) -> Result<()
 }
 
 fn queue_next_crank_frame(state: &Rc<RefCell<CrankDrawerState>>) -> Result<(), JsValue> {
-    let raf_id = {
+    let ref_id = {
         let borrowed = state.borrow();
         let callback = borrowed
             .animation
@@ -375,16 +375,16 @@ fn queue_next_crank_frame(state: &Rc<RefCell<CrankDrawerState>>) -> Result<(), J
         window_ref()?.request_animation_frame(callback.as_ref().unchecked_ref())?
     };
 
-    state.borrow_mut().raf_id = Some(raf_id);
+    state.borrow_mut().ref_id = Some(ref_id);
     Ok(())
 }
 
 fn stop_crank_animation(state: &Rc<RefCell<CrankDrawerState>>) {
-    let raf_id = state.borrow_mut().raf_id.take();
+    let ref_id = state.borrow_mut().ref_id.take();
 
-    if let Some(raf_id) = raf_id {
+    if let Some(ref_id) = ref_id {
         if let Some(window) = window() {
-            let _ = window.cancel_animation_frame(raf_id);
+            let _ = window.cancel_animation_frame(ref_id);
         }
     }
 
@@ -406,7 +406,7 @@ fn window_size() -> Result<(f64, f64), JsValue> {
 }
 
 fn queue_next_frame(state: &Rc<RefCell<RenderState>>) -> Result<(), JsValue> {
-    let raf_id = {
+    let ref_id = {
         let borrowed = state.borrow();
         let callback = borrowed
             .animation
@@ -416,16 +416,16 @@ fn queue_next_frame(state: &Rc<RefCell<RenderState>>) -> Result<(), JsValue> {
         window_ref()?.request_animation_frame(callback.as_ref().unchecked_ref())?
     };
 
-    state.borrow_mut().raf_id = Some(raf_id);
+    state.borrow_mut().ref_id = Some(ref_id);
     Ok(())
 }
 
 fn stop_animation(state: &Rc<RefCell<RenderState>>) {
-    let raf_id = state.borrow_mut().raf_id.take();
+    let ref_id = state.borrow_mut().ref_id.take();
 
-    if let Some(raf_id) = raf_id {
+    if let Some(ref_id) = ref_id {
         if let Some(window) = window() {
-            let _ = window.cancel_animation_frame(raf_id);
+            let _ = window.cancel_animation_frame(ref_id);
         }
     }
 
