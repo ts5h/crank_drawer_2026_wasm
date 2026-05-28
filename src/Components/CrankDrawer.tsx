@@ -46,8 +46,8 @@ export const CrankDrawer = () => {
   const canvasLineRef = useRef<HTMLCanvasElement>(null);
   const canvasCrankRef = useRef<HTMLCanvasElement>(null);
 
-  const canvasWidth = isMobile ? 4000 : 10000;
-  const canvasHeight = isMobile ? 4000 : 10000;
+  const canvasWidth = isMobile ? 3000 : 6000;
+  const canvasHeight = isMobile ? 3000 : 6000;
 
   useEffect(() => {
     let disposed = false;
