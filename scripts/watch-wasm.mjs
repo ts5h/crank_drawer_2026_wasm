@@ -61,11 +61,11 @@ function spawnBuild() {
       command,
       [
         "build",
-        "..",
         "--target",
         "web",
+        "./wasm",
         "--out-dir",
-        "frontend/src/wasm/pkg",
+        "./src/wasm/pkg",
         "--out-name",
         "crank_drawer_wasm",
       ],
