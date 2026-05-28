@@ -12,36 +12,17 @@ pub struct CanvasApp {
 struct RenderState {
     canvas: HtmlCanvasElement,
     context: CanvasRenderingContext2d,
-    started_at_ms: f64,
-    click_count: u32,
-    last_click: Option<ClickFeedback>,
     raf_id: Option<i32>,
     animation: Option<Closure<dyn FnMut()>>,
 }
 
-struct ClickFeedback {
-    x: f64,
-    y: f64,
-    timestamp_ms: f64,
-}
-
 #[wasm_bindgen]
 impl CanvasApp {
-    pub fn handle_click(&self, x: f64, y: f64) -> Result<(), JsValue> {
-        let click_at_ms = now_ms()?;
-
+    pub fn handle_click(&self) -> Result<(), JsValue> {
         {
             let mut state = self.state.borrow_mut();
-            state.click_count += 1;
-            state.last_click = Some(ClickFeedback {
-                x,
-                y,
-                timestamp_ms: click_at_ms,
-            });
-
             resize_canvas(&mut state)?;
             clear_canvas(&mut state);
-            draw_scene(&mut state, click_at_ms)?;
         }
 
         Ok(())
@@ -119,9 +100,6 @@ pub fn start(canvas: HtmlCanvasElement) -> Result<CanvasApp, JsValue> {
     let state = Rc::new(RefCell::new(RenderState {
         canvas,
         context,
-        started_at_ms: now_ms()?,
-        click_count: 0,
-        last_click: None,
         raf_id: None,
         animation: None,
     }));
@@ -212,11 +190,11 @@ pub fn start_crank_drawer(
 }
 
 fn render_frame(state: &Rc<RefCell<RenderState>>) -> Result<(), JsValue> {
-    let frame_now_ms = now_ms()?;
     let mut state = state.borrow_mut();
     resize_canvas(&mut state)?;
     clear_canvas(&mut state);
-    draw_scene(&mut state, frame_now_ms)
+
+    Ok(())
 }
 
 fn resize_canvas(state: &mut RenderState) -> Result<(), JsValue> {
@@ -240,128 +218,11 @@ fn resize_canvas(state: &mut RenderState) -> Result<(), JsValue> {
 }
 
 fn clear_canvas(state: &mut RenderState) {
-    let width = state.canvas.client_width().max(1) as f64;
-    let height = state.canvas.client_height().max(1) as f64;
+    let width = state.canvas.width().max(1) as f64;
+    let height = state.canvas.height().max(1) as f64;
     state.context.clear_rect(0.0, 0.0, width, height);
 }
 
-fn draw_scene(state: &mut RenderState, frame_now_ms: f64) -> Result<(), JsValue> {
-    let width = state.canvas.client_width().max(1) as f64;
-    let height = state.canvas.client_height().max(1) as f64;
-    let elapsed_seconds = (frame_now_ms - state.started_at_ms) / 1000.0;
-
-    let context = &state.context;
-    context.set_fill_style_str("#08111f");
-    context.fill_rect(0.0, 0.0, width, height);
-
-    draw_grid(context, width, height);
-
-    let center_x = width * 0.5;
-    let center_y = height * 0.52;
-    let crank_radius = width.min(height) * 0.18;
-    let arm_angle = elapsed_seconds * 1.45;
-    let handle_x = center_x + arm_angle.cos() * crank_radius;
-    let handle_y = center_y + arm_angle.sin() * crank_radius;
-    let drawer_width = width * 0.52;
-    let drawer_height = height * 0.32;
-    let drawer_x = center_x - drawer_width * 0.5;
-    let drawer_y = center_y - drawer_height * 0.15;
-    let drawer_open_amount = ((elapsed_seconds * 1.45).sin() + 1.0) * 0.5;
-    let drawer_offset = drawer_open_amount * drawer_width * 0.12;
-
-    context.set_shadow_color("rgba(0, 0, 0, 0.35)");
-    context.set_shadow_blur(20.0);
-    context.set_fill_style_str("#172337");
-    context.fill_rect(drawer_x, drawer_y, drawer_width, drawer_height);
-
-    context.set_shadow_blur(0.0);
-    context.set_fill_style_str("#22324d");
-    context.fill_rect(
-        drawer_x + drawer_offset,
-        drawer_y + 18.0,
-        drawer_width - 24.0,
-        drawer_height - 36.0,
-    );
-
-    context.set_stroke_style_str("#8bc6ff");
-    context.set_line_width(5.0);
-    context.begin_path();
-    context.arc(center_x, center_y, crank_radius, 0.0, TAU)?;
-    context.stroke();
-
-    context.set_stroke_style_str("#f9a03f");
-    context.set_line_width(10.0);
-    context.begin_path();
-    context.move_to(center_x, center_y);
-    context.line_to(handle_x, handle_y);
-    context.stroke();
-
-    context.set_fill_style_str("#ffd166");
-    context.begin_path();
-    context.arc(handle_x, handle_y, crank_radius * 0.16, 0.0, TAU)?;
-    context.fill();
-
-    context.set_fill_style_str("#e6eef8");
-    context.set_font("600 18px system-ui, sans-serif");
-    context.fill_text("React host / Rust renderer", 24.0, 34.0)?;
-
-    context.set_fill_style_str("#8bc6ff");
-    context.set_font("15px system-ui, sans-serif");
-    context.fill_text("canvas drawing + animation live in WebAssembly", 24.0, 58.0)?;
-
-    context.set_fill_style_str("#ffd166");
-    context.set_font("14px system-ui, sans-serif");
-    context.fill_text(
-        &format!("clicks forwarded to Rust: {}", state.click_count),
-        24.0,
-        84.0,
-    )?;
-
-    if let Some(click) = state.last_click.as_ref() {
-        let click_age_seconds = ((frame_now_ms - click.timestamp_ms) / 1000.0).max(0.0);
-        let fade = (1.0 - click_age_seconds / 0.9).clamp(0.0, 1.0);
-
-        if fade > 0.0 {
-            let ripple_radius = 22.0 + click_age_seconds * 140.0;
-            context.set_stroke_style_str(&format!("rgba(255, 209, 102, {fade})"));
-            context.set_line_width(4.0);
-            context.begin_path();
-            context.arc(click.x, click.y, ripple_radius, 0.0, TAU)?;
-            context.stroke();
-
-            context.set_fill_style_str(&format!("rgba(139, 198, 255, {})", fade * 0.95));
-            context.begin_path();
-            context.arc(click.x, click.y, 7.0 + click_age_seconds * 5.0, 0.0, TAU)?;
-            context.fill();
-        }
-    }
-
-    Ok(())
-}
-
-fn draw_grid(context: &CanvasRenderingContext2d, width: f64, height: f64) {
-    context.set_stroke_style_str("rgba(139, 198, 255, 0.12)");
-    context.set_line_width(1.0);
-
-    let spacing = 24.0;
-    let mut x = 0.0;
-    while x <= width {
-        context.begin_path();
-        context.move_to(x, 0.0);
-        context.line_to(x, height);
-        context.stroke();
-        x += spacing;
-    }
-
-    let mut y = 0.0;
-    while y <= height {
-        context.begin_path();
-        context.move_to(0.0, y);
-        context.line_to(width, y);
-        context.stroke();
-        y += spacing;
-    }
-}
 
 fn reset_crank_lines(state: &mut CrankDrawerState) -> Result<(), JsValue> {
     let (window_width, window_height) = window_size()?;
@@ -437,12 +298,12 @@ fn render_crank_drawer_frame(state: &Rc<RefCell<CrankDrawerState>>) -> Result<()
 
     crank_context.begin_path();
     crank_context.move_to(0.0, center_y);
-    crank_context.line_to(center_x * 2.0, center_y);
+    crank_context.line_to(canvas_width, center_y);
     crank_context.stroke();
 
     crank_context.begin_path();
     crank_context.move_to(center_x, 0.0);
-    crank_context.line_to(center_x, center_y * 2.0);
+    crank_context.line_to(center_x, canvas_height);
     crank_context.stroke();
 
     crank_context.set_stroke_style_str("#ff0000");
@@ -569,13 +430,6 @@ fn stop_animation(state: &Rc<RefCell<RenderState>>) {
     }
 
     state.borrow_mut().animation = None;
-}
-
-fn now_ms() -> Result<f64, JsValue> {
-    Ok(window_ref()?
-        .performance()
-        .ok_or_else(|| JsValue::from_str("performance API is not available"))?
-        .now())
 }
 
 fn window_ref() -> Result<Window, JsValue> {
