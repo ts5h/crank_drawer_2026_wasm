@@ -1,4 +1,4 @@
-# Crank Drawer WASM 2026
+# Crank Drawer 2026 (WASM + React Version)
 
 https://0bjekt.co/2026/crank_drawer
 
