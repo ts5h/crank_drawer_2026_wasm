@@ -8,7 +8,7 @@ function App() {
     <>
       <CrankDrawer />
       <MenuHome />
-      <Menu repositoryUrl={"https://github.com/ts5h/crank_drawer_2026"} />
+      <Menu repositoryUrl={"https://github.com/ts5h/crank_drawer_2026_wasm"} />
     </>
   );
 }
