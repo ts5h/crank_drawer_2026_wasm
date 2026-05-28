@@ -12,7 +12,7 @@ pub struct CanvasApp {
 struct RenderState {
     canvas: HtmlCanvasElement,
     context: CanvasRenderingContext2d,
-    raf_id: Option<i32>,
+    ref_id: Option<i32>,
     animation: Option<Closure<dyn FnMut()>>,
 }
 
@@ -100,7 +100,7 @@ pub fn start(canvas: HtmlCanvasElement) -> Result<CanvasApp, JsValue> {
     let state = Rc::new(RefCell::new(RenderState {
         canvas,
         context,
-        raf_id: None,
+        ref_id: None,
         animation: None,
     }));
 
@@ -380,11 +380,11 @@ fn queue_next_crank_frame(state: &Rc<RefCell<CrankDrawerState>>) -> Result<(), J
 }
 
 fn stop_crank_animation(state: &Rc<RefCell<CrankDrawerState>>) {
-    let raf_id = state.borrow_mut().ref_id.take();
+    let ref_id = state.borrow_mut().ref_id.take();
 
-    if let Some(raf_id) = raf_id {
+    if let Some(ref_id) = ref_id {
         if let Some(window) = window() {
-            let _ = window.cancel_animation_frame(raf_id);
+            let _ = window.cancel_animation_frame(ref_id);
         }
     }
 
@@ -406,7 +406,7 @@ fn window_size() -> Result<(f64, f64), JsValue> {
 }
 
 fn queue_next_frame(state: &Rc<RefCell<RenderState>>) -> Result<(), JsValue> {
-    let raf_id = {
+    let ref_id = {
         let borrowed = state.borrow();
         let callback = borrowed
             .animation
@@ -416,16 +416,16 @@ fn queue_next_frame(state: &Rc<RefCell<RenderState>>) -> Result<(), JsValue> {
         window_ref()?.request_animation_frame(callback.as_ref().unchecked_ref())?
     };
 
-    state.borrow_mut().raf_id = Some(raf_id);
+    state.borrow_mut().ref_id = Some(ref_id);
     Ok(())
 }
 
 fn stop_animation(state: &Rc<RefCell<RenderState>>) {
-    let raf_id = state.borrow_mut().raf_id.take();
+    let ref_id = state.borrow_mut().ref_id.take();
 
-    if let Some(raf_id) = raf_id {
+    if let Some(ref_id) = ref_id {
         if let Some(window) = window() {
-            let _ = window.cancel_animation_frame(raf_id);
+            let _ = window.cancel_animation_frame(ref_id);
         }
     }
 
