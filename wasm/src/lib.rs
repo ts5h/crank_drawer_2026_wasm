@@ -237,18 +237,18 @@ fn reset_crank_lines(state: &mut CrankDrawerState) -> Result<(), JsValue> {
         let side = if i >= number_of_lines - 1 {
             max_radius
         } else {
-            Math::random() * max_radius
+            (Math::random() * (max_radius - 5.0)) + 5.0
         };
         let degree = Math::random() * 4.5 + 0.5;
         let direction = if Math::random() >= 0.5 { 1.0 } else { -1.0 };
 
         lines.push(CrankLine {
-            radius: side.max(1.0),
+            radius: side,
             degree_step: degree * direction,
             current_degree: 0.0,
         });
 
-        max_radius = (max_radius - side).max(1.0);
+        max_radius = (max_radius - side).max(5.0);
     }
 
     state.lines = lines;
