@@ -1,56 +1,67 @@
-# crank_drawer_wasm
+# Crank Drawer WASM 2026
 
-React が `canvas` をマウントし、描画とアニメーションを Rust/WebAssembly 側で行う最小構成です。フロントエンドは `Vite + React 19 + React Compiler` 構成で、パッケージマネージャーは `pnpm` を前提にしています。
+Minimal React + Rust/WebAssembly project where canvas rendering and animation run in WASM, while React is used as the host UI.
 
-この crate は **Wasm 専用構成** です。Rust 側のエントリポイントは `src/lib.rs` のみで、`src/main.rs` は持ちません。
+## Stack
 
-## 構成
+- Frontend: `Vite + React 19 + TypeScript`
+- WASM: `Rust + wasm-bindgen + web-sys`
+- Package manager: `pnpm`
 
-- `src/lib.rs`: Wasm 側の `canvas` 描画ロジック
-- `frontend/`: React + Vite フロントエンド
-- `frontend/src/App.tsx`: `canvas` を作成し、Wasm の `start(canvas)` を呼ぶだけのホスト UI
-- `Cargo.toml`: `autobins = false` を有効化し、バイナリ crate を自動生成しない設定
+## Project layout
 
-## 前提
+- `src/`: React frontend
+- `src/Components/CrankDrawer.tsx`: Host component that initializes WASM and forwards reset clicks
+- `src/wasm/pkg/`: Generated wasm-bindgen package consumed by the frontend
+- `wasm/src/lib.rs`: Rust rendering and animation logic
+- `scripts/watch-wasm.mjs`: Rust file watcher that rebuilds WASM on changes
 
-以下は、このワークスペースで確認できています。
+## How it works
 
-- Rust / Cargo
+- The crank animation loop (`requestAnimationFrame`) runs in Rust.
+- React mounts canvases and calls the WASM API.
+- The center point is intentionally fixed while drawing.
+- On click, `reset()` recomputes the center and regenerates crank line parameters.
+
+## Prerequisites
+
+- Rust + Cargo
 - `wasm32-unknown-unknown` target
 - `wasm-pack`
-- `pnpm`
+- Node.js + `pnpm`
 
-## 開発開始
+## Development
 
 ```bash
-cd frontend
 pnpm install
 pnpm run dev
 ```
 
-初回の `pnpm run dev` では、先に `wasm-pack build .. --target web --out-dir frontend/src/wasm/pkg` が実行され、React 側から読み込む Wasm バンドルが生成されます。
-
-その後は `frontend/scripts/watch-wasm.mjs` が `../src/**/*.rs` と `../Cargo.toml` を監視し、Rust 側の変更が入るたびに Wasm を再生成します。Vite 側はその生成物の更新を拾って再読み込みします。
-
-## 本番ビルド
+`pnpm run dev` first runs a WASM build:
 
 ```bash
-cd frontend
+wasm-pack build --target web ./wasm --out-dir ../src/wasm/pkg --out-name crank_drawer_wasm
+```
+
+Then it starts:
+
+- Vite dev server
+- `scripts/watch-wasm.mjs` (watches `wasm/**/*.rs` and `wasm/Cargo.toml`)
+
+When Rust files change, WASM is rebuilt and Vite picks up the generated package update.
+
+## Production build
+
+```bash
 pnpm run build
 ```
 
-## Rust 側の要点
+## Main WASM API
 
-- `wasm-bindgen` で `start(canvas: HtmlCanvasElement)` を公開
-- `web-sys` で `CanvasRenderingContext2D` を直接操作
-- `requestAnimationFrame` のループも Rust 側で管理
-- React アンマウント時は `CanvasApp.stop()` で描画ループを解除
-- React 側は `@vitejs/plugin-react` の `reactCompilerPreset()` と `@rolldown/plugin-babel` で React Compiler を有効化
+- `start(canvas)` -> starts the basic single-canvas renderer (`CanvasApp`)
+- `start_crank_drawer(crankCanvas, trailCanvas)` -> starts crank + trail rendering (`CrankDrawerApp`)
+- `CrankDrawerApp.reset()` -> recomputes center and line parameters
+- `CrankDrawerApp.lines_info()` -> returns line metadata for UI display
+- `stop()` -> cancels animation loop
 
-## 次にやると良いこと
-
-- `wheel` や `pointer` のイベントも Rust 側へ渡す
-- `ResizeObserver` を React か Wasm 側に追加する
-- 2D から WebGL / WebGPU に差し替える
-- Rust 側の watch 範囲を必要に応じて `build.rs` や追加 crate まで広げる
 
