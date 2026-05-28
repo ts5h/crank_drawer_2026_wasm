@@ -1,8 +1,7 @@
-# crank_drawer_wasm
+# Crank Drawer WASM 2026
 
 React が `canvas` をマウントし、描画とアニメーションを Rust/WebAssembly 側で行う最小構成です。フロントエンドは `Vite + React 19 + React Compiler` 構成で、パッケージマネージャーは `pnpm` を前提にしています。
 
-この crate は **Wasm 専用構成** です。Rust 側のエントリポイントは `src/lib.rs` のみで、`src/main.rs` は持ちません。
 
 ## 構成
 
@@ -45,10 +44,4 @@ pnpm run build
 - React アンマウント時は `CanvasApp.stop()` で描画ループを解除
 - React 側は `@vitejs/plugin-react` の `reactCompilerPreset()` と `@rolldown/plugin-babel` で React Compiler を有効化
 
-## 次にやると良いこと
-
-- `wheel` や `pointer` のイベントも Rust 側へ渡す
-- `ResizeObserver` を React か Wasm 側に追加する
-- 2D から WebGL / WebGPU に差し替える
-- Rust 側の watch 範囲を必要に応じて `build.rs` や追加 crate まで広げる
 
